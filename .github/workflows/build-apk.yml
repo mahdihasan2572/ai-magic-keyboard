@@ -23,6 +23,20 @@ jobs:
         run: |
           flutter create --platforms=android --project-name ai_magic_keyboard --org com.example.voicewriter .
 
+      - name: Upgrade Kotlin and AGP versions for shared_preferences
+        run: |
+          if [ -f "android/gradle/wrapper/gradle-wrapper.properties" ]; then
+            sed -i 's|distributionUrl=.*|distributionUrl=https\\://services.gradle.org/distributions/gradle-8.7-all.zip|' android/gradle/wrapper/gradle-wrapper.properties
+          fi
+          if [ -f "android/settings.gradle" ]; then
+            sed -i 's|com.android.application" version "[^"]*"|com.android.application" version "8.5.2"|g' android/settings.gradle
+            sed -i 's|org.jetbrains.kotlin.android" version "[^"]*"|org.jetbrains.kotlin.android" version "1.9.24"|g' android/settings.gradle
+          fi
+          if [ -f "android/build.gradle" ]; then
+            sed -i 's|com.android.tools.build:gradle:[^'\'']*|com.android.tools.build:gradle:8.5.2|g' android/build.gradle
+            sed -i "s|ext.kotlin_version = '[^']*'|ext.kotlin_version = '1.9.24'|g" android/build.gradle
+          fi
+
       - name: Ensure MainActivity.kt uses v2 FlutterActivity
         run: |
           mkdir -p android/app/src/main/kotlin/com/example/voicewriter
