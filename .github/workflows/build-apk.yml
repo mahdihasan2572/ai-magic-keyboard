@@ -19,11 +19,20 @@ jobs:
           flutter-version: '3.24.0'
           channel: 'stable'
 
-      - name: Create base Flutter Android project if missing
+      - name: Restore Android v2 embedding files
         run: |
-          if [ ! -f "pubspec.yaml" ]; then
-            flutter create --platforms=android --project-name ai_magic_keyboard --org com.example.voicewriter .
-          fi
+          flutter create --platforms=android --project-name ai_magic_keyboard --org com.example.voicewriter .
+
+      - name: Ensure MainActivity.kt uses v2 FlutterActivity
+        run: |
+          mkdir -p android/app/src/main/kotlin/com/example/voicewriter
+          cat << 'EOF' > android/app/src/main/kotlin/com/example/voicewriter/MainActivity.kt
+          package com.example.voicewriter
+
+          import io.flutter.embedding.android.FlutterActivity
+
+          class MainActivity : FlutterActivity()
+          EOF
 
       - name: Get dependencies
         run: flutter pub get
